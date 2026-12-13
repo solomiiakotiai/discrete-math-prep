@@ -925,12 +925,35 @@ const AL_N4_STATEMENTS = {
   6: '<b>Твердження (властивість 3 визначників).</b> Перестановка двох рядків квадратної матриці A місцями <b>змінює знак її визначника</b> на протилежний: <b>det A′ = −det A</b>.'
 };
 
+/* Групи означень для рівня 60–65 🇨🇴 (Teoria para los colombianos)
+   Порядок НЕ завжди збігається з основним списком Nivel 1:
+   наприклад, у групі 1 №5 — «Кільце та поле» (N1 #6), №6 — «Дистрибутивність» (N1 #5). */
+const AL_COLOMBIA_GROUPS = [
+  { group: 1, title: 'La definicion 1', mod: 7, map: [1, 2, 3, 4, 6, 5, 24] },
+  { group: 2, title: 'La definicion 2', mod: 6, map: [7, 8, 9, 10, 11, 12] },
+  { group: 3, title: 'La definicion 3', mod: 4, map: [13, 14, 15, 16] },
+  { group: 4, title: 'La definicion 4', mod: 11, map: [20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31] },
+  { group: 5, title: 'La definicion 5', mod: 9, map: [32, 33, 34, 35, 36, 37, 17, 18, 19] }
+];
+
 const AL_EXAM_LEVELS = {
   '60-65': {
     flag: '🇨🇴',
     label: '60–65',
-    empty: true,
-    desc: 'Формули для рівня 60–65 🇨🇴 будуть додані пізніше.'
+    n4StatementOnly: false,
+    grouped: true,
+    desc: 'По одному означенню з кожної із 5 групок (Teoria para los colombianos). Порядок у групках НЕ завжди збігається з основним списком Nivel 1!',
+    slots: k => AL_COLOMBIA_GROUPS.map(g => {
+      const idx = alMod(k, g.mod);
+      return {
+        nivel: 1,
+        qNum: g.map[idx - 1],
+        group: g.group,
+        groupTitle: g.title,
+        groupIdx: idx,
+        formula: g.title + ': ' + k + ' mod* ' + g.mod + ' = ' + idx
+      };
+    })
   },
   '66-70': {
     flag: '🇲🇽',
@@ -1037,8 +1060,11 @@ function alBuildTicketHTML(k, levelId) {
       '</div>'
     ) : '';
     const contentHTML = isStatementOnly ? AL_N4_STATEMENTS[slot.qNum] : alBody(item, k);
+    const metaTag = slot.group
+      ? cfg.flag + ' ' + cfg.label + ' · Білет №' + k + ' · ' + slot.groupTitle + ' №' + slot.groupIdx + ' (N1 №' + slot.qNum + ')'
+      : cfg.flag + ' ' + cfg.label + ' · Білет №' + k + ' · Nivel ' + slot.nivel + ' · Питання №' + slot.qNum;
     return '<article class="panel ticket-solution-card ' + styleClass + '">' +
-      '<div class="ticket-solution-meta"><span class="tag">' + cfg.flag + ' ' + cfg.label + ' · Білет №' + k + ' · Nivel ' + slot.nivel + ' · Питання №' + slot.qNum + '</span>' +
+      '<div class="ticket-solution-meta"><span class="tag">' + metaTag + '</span>' +
       '<span class="mini-label">' + slot.formula + '</span></div>' +
       '<h4>' + alTitle(item, k) + '</h4>' +
       boardHTML +
@@ -1046,15 +1072,17 @@ function alBuildTicketHTML(k, levelId) {
       '</article>';
   }).join('');
 
-  const byNivel = [1, 2, 3, 4]
-    .map(n => {
-      const nums = slots.filter(s => s.nivel === n).map(s => '№' + s.qNum);
-      if (!nums.length) return '';
-      const suffix = (n === 4 && cfg.n4StatementOnly) ? ' (форм.)' : '';
-      return '<span class="ticket-badge">Nivel ' + n + suffix + ': ' + nums.join(', ') + '</span>';
-    })
-    .filter(Boolean)
-    .join('');
+  const byNivel = cfg.grouped
+    ? slots.map(s => '<span class="ticket-badge">Гр. ' + s.group + ': №' + s.groupIdx + ' (N1 №' + s.qNum + ')</span>').join('')
+    : [1, 2, 3, 4]
+      .map(n => {
+        const nums = slots.filter(s => s.nivel === n).map(s => '№' + s.qNum);
+        if (!nums.length) return '';
+        const suffix = (n === 4 && cfg.n4StatementOnly) ? ' (форм.)' : '';
+        return '<span class="ticket-badge">Nivel ' + n + suffix + ': ' + nums.join(', ') + '</span>';
+      })
+      .filter(Boolean)
+      .join('');
 
   return '<div class="panel ticket-solutions-header"><div><span class="eyebrow">' + cfg.flag + ' Рівень ' + cfg.label + ' · Повний розбір варіанта</span>' +
     '<h3>Білет №' + k + ' — ' + slots.length + ' ' + (slots.length === 5 ? 'завдань' : slots.length === 6 ? 'завдань' : 'завдань') + '</h3></div>' +
@@ -1084,14 +1112,18 @@ function alCalcK(skipFocus) {
     return;
   }
   const slots = cfg.slots(k);
-  const rows = [1, 2, 3, 4].map(n => {
-    const group = slots.filter(s => s.nivel === n);
-    if (!group.length) return '';
-    const levelLabel = 'Nivel ' + n + (n === 4 ? (cfg.n4StatementOnly ? ' (формулювання)' : ' (повне доведення)') : '');
-    const formulaText = group.map(s => s.formula).join(' / ');
-    const numsText = group.map(s => '<b>№' + s.qNum + '</b>').join(', ');
-    return '<tr><td><b>№' + k + '</b></td><td>' + levelLabel + '</td><td>' + formulaText + '</td><td>' + numsText + '</td></tr>';
-  }).filter(Boolean).join('');
+  const rows = cfg.grouped
+    ? slots.map(s =>
+        '<tr><td><b>№' + k + '</b></td><td>' + s.groupTitle + '</td><td>' + s.formula + '</td><td><b>№' + s.qNum + '</b> (у групі №' + s.groupIdx + ')</td></tr>'
+      ).join('')
+    : [1, 2, 3, 4].map(n => {
+        const group = slots.filter(s => s.nivel === n);
+        if (!group.length) return '';
+        const levelLabel = 'Nivel ' + n + (n === 4 ? (cfg.n4StatementOnly ? ' (формулювання)' : ' (повне доведення)') : '');
+        const formulaText = group.map(s => s.formula).join(' / ');
+        const numsText = group.map(s => '<b>№' + s.qNum + '</b>').join(', ');
+        return '<tr><td><b>№' + k + '</b></td><td>' + levelLabel + '</td><td>' + formulaText + '</td><td>' + numsText + '</td></tr>';
+      }).filter(Boolean).join('');
 
   result.innerHTML = '<div class="result-wrap"><table><thead><tr><th>Білет</th><th>Рівень</th><th>Формула</th><th>Питання</th></tr></thead><tbody>' +
     rows + '</tbody></table></div>';
