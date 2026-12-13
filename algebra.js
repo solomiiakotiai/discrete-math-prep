@@ -914,31 +914,120 @@ function alTitle(q, k) { return q.titleFn ? q.titleFn(k) : q.title; }
 function alBody(q, k) { return q.dynamic ? q.body(k) : q.body; }
 
 /* ======================================================================
-   Інтерфейс
+   Інтерфейс — рівні іспиту (60–65, 66–70, 71–80, 81–90, 91–100)
    ====================================================================== */
-function alSlots(k) {
-  const q1 = alMod(k, 37), q2 = alMod(k + 12, 37);
-  const q3 = alMod(k, 13), q4 = alMod(k + 5, 13);
-  const q5 = alMod(k, 11), q6 = alMod(k, 6);
-  return [
-    { nivel: 1, qNum: q1, formula: k + ' mod* 37 = ' + q1 },
-    { nivel: 1, qNum: q2, formula: '(' + k + '+12) mod* 37 = ' + q2 },
-    { nivel: 2, qNum: q3, formula: k + ' mod* 13 = ' + q3 },
-    { nivel: 2, qNum: q4, formula: '(' + k + '+5) mod* 13 = ' + q4 },
-    { nivel: 3, qNum: q5, formula: k + ' mod* 11 = ' + q5 },
-    { nivel: 4, qNum: q6, formula: k + ' mod* 6 = ' + q6 }
-  ];
+const AL_N4_STATEMENTS = {
+  1: '<b>Твердження (вивід рівняння еліпса в обидва боки).</b> Нехай фокуси еліпса F₁(−c, 0), F₂(c, 0), сума відстаней від точки до фокусів 2a (a > c ≥ 0), і b² = a² − c². Тоді точка M(x, y) належить еліпсу ⇔ <b>x²/a² + y²/b² = 1</b>.',
+  2: '<b>Твердження (вивід рівняння гіперболи в обидва боки).</b> Нехай фокуси гіперболи F₁(−c, 0), F₂(c, 0), модуль різниці відстаней від точки до фокусів 2a (0 < a < c), і b² = c² − a². Тоді точка M(x, y) належить гіперболі ⇔ <b>x²/a² − y²/b² = 1</b>.',
+  3: '<b>Твердження (властивості 2, 3 множення матриць).</b> Для будь-яких матриць відповідних розмірів виконуються:<br>• <b>Асоціативність:</b> (AB)C = A(BC).<br>• <b>Дистрибутивність:</b> A(B + C) = AB + AC та (B + C)A = BA + CA.',
+  4: '<b>Твердження (тв. 5, 6 про оборотність квадратної матриці).</b> Квадратна матриця A має обернену матрицю A⁻¹ ⇔ однорідна СЛР <b>Ax = 0</b> має <b>рівно один (нульовий) розв’язок</b>.',
+  5: '<b>Теорема (про 3 означення базису).</b> Нехай V — векторний простір розмірності n (dim V = n), і (v₁, v₂, …, vₙ) — система з рівно <b>n</b> векторів у V. Тоді наступні три твердження рівносильні:<br><b>(1)</b> (v₁, …, vₙ) — базис (одночасно ЛНЗ і твірна);<br><b>(2)</b> (v₁, …, vₙ) — твірна система;<br><b>(3)</b> (v₁, …, vₙ) — лінійно незалежна (ЛНЗ) система.',
+  6: '<b>Твердження (властивість 3 визначників).</b> Перестановка двох рядків квадратної матриці A місцями <b>змінює знак її визначника</b> на протилежний: <b>det A′ = −det A</b>.'
+};
+
+const AL_EXAM_LEVELS = {
+  '60-65': {
+    flag: '🇨🇴',
+    label: '60–65',
+    empty: true,
+    desc: 'Формули для рівня 60–65 🇨🇴 будуть додані пізніше.'
+  },
+  '66-70': {
+    flag: '🇲🇽',
+    label: '66–70',
+    n4StatementOnly: false,
+    desc: 'Три означення з Nivel 1 та два приклади з Nivel 2.',
+    slots: k => [
+      { nivel: 1, qNum: alMod(k, 37), formula: k + ' mod* 37 = ' + alMod(k, 37) },
+      { nivel: 1, qNum: alMod(k + 13, 37), formula: '(' + k + '+13) mod* 37 = ' + alMod(k + 13, 37) },
+      { nivel: 1, qNum: alMod(k + 26, 37), formula: '(' + k + '+26) mod* 37 = ' + alMod(k + 26, 37) },
+      { nivel: 2, qNum: alMod(k, 13), formula: k + ' mod* 13 = ' + alMod(k, 13) },
+      { nivel: 2, qNum: alMod(k + 7, 13), formula: '(' + k + '+7) mod* 13 = ' + alMod(k + 7, 13) }
+    ]
+  },
+  '71-80': {
+    flag: '🇪🇸',
+    label: '71–80',
+    n4StatementOnly: true,
+    desc: 'Два означення з Nivel 1, два приклади з Nivel 2, одне доведення з Nivel 3 та одне формулювання (без доведення) з Nivel 4.',
+    slots: k => [
+      { nivel: 1, qNum: alMod(k, 37), formula: k + ' mod* 37 = ' + alMod(k, 37) },
+      { nivel: 1, qNum: alMod(k + 19, 37), formula: '(' + k + '+19) mod* 37 = ' + alMod(k + 19, 37) },
+      { nivel: 2, qNum: alMod(k, 13), formula: k + ' mod* 13 = ' + alMod(k, 13) },
+      { nivel: 2, qNum: alMod(k + 7, 13), formula: '(' + k + '+7) mod* 13 = ' + alMod(k + 7, 13) },
+      { nivel: 3, qNum: alMod(k, 11), formula: k + ' mod* 11 = ' + alMod(k, 11) },
+      { nivel: 4, qNum: alMod(k, 6), formula: k + ' mod* 6 = ' + alMod(k, 6) }
+    ]
+  },
+  '81-90': {
+    flag: '🇦🇷',
+    label: '81–90',
+    n4StatementOnly: true,
+    desc: 'Два означення з Nivel 1, два приклади з Nivel 2, два доведення з Nivel 3 та одне формулювання (без доведення) з Nivel 4.',
+    slots: k => [
+      { nivel: 1, qNum: alMod(k, 37), formula: k + ' mod* 37 = ' + alMod(k, 37) },
+      { nivel: 1, qNum: alMod(k + 19, 37), formula: '(' + k + '+19) mod* 37 = ' + alMod(k + 19, 37) },
+      { nivel: 2, qNum: alMod(k, 13), formula: k + ' mod* 13 = ' + alMod(k, 13) },
+      { nivel: 2, qNum: alMod(k + 7, 13), formula: '(' + k + '+7) mod* 13 = ' + alMod(k + 7, 13) },
+      { nivel: 3, qNum: alMod(k, 11), formula: k + ' mod* 11 = ' + alMod(k, 11) },
+      { nivel: 3, qNum: alMod(k + 6, 11), formula: '(' + k + '+6) mod* 11 = ' + alMod(k + 6, 11) },
+      { nivel: 4, qNum: alMod(k, 6), formula: k + ' mod* 6 = ' + alMod(k, 6) }
+    ]
+  },
+  '91-100': {
+    flag: '🇵🇷',
+    label: '91–100',
+    n4StatementOnly: false,
+    desc: 'Два означення з Nivel 1, два приклади з Nivel 2, одне доведення з Nivel 3 та одне ПОВНЕ доведення з Nivel 4.',
+    slots: k => [
+      { nivel: 1, qNum: alMod(k, 37), formula: k + ' mod* 37 = ' + alMod(k, 37) },
+      { nivel: 1, qNum: alMod(k + 19, 37), formula: '(' + k + '+19) mod* 37 = ' + alMod(k + 19, 37) },
+      { nivel: 2, qNum: alMod(k, 13), formula: k + ' mod* 13 = ' + alMod(k, 13) },
+      { nivel: 2, qNum: alMod(k + 7, 13), formula: '(' + k + '+7) mod* 13 = ' + alMod(k + 7, 13) },
+      { nivel: 3, qNum: alMod(k, 11), formula: k + ' mod* 11 = ' + alMod(k, 11) },
+      { nivel: 4, qNum: alMod(k, 6), formula: k + ' mod* 6 = ' + alMod(k, 6) }
+    ]
+  }
+};
+
+let alSelectedLevel = '66-70';
+
+function alSelectLevel(levelId) {
+  if (!AL_EXAM_LEVELS[levelId]) return;
+  alSelectedLevel = levelId;
+  document.querySelectorAll('.level-flag-btn[data-exam-level]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-exam-level') === levelId);
+  });
+  const desc = document.getElementById('al-level-desc');
+  if (desc) desc.textContent = AL_EXAM_LEVELS[levelId].flag + ' ' + AL_EXAM_LEVELS[levelId].label + ': ' + AL_EXAM_LEVELS[levelId].desc;
+  alCalcK(true);
 }
 
-function alBoxLabel(nivel) { return nivel === 1 ? 'Означення / формулювання:' : nivel === 2 ? 'Розв’язок:' : 'Повне доведення:'; }
+function alSlots(k, levelId) {
+  const cfg = AL_EXAM_LEVELS[levelId || alSelectedLevel] || AL_EXAM_LEVELS['66-70'];
+  return cfg.empty ? [] : cfg.slots(k);
+}
 
-function alBuildTicketHTML(k) {
-  const slots = alSlots(k);
-  const q = slots.map(s => s.qNum);
+function alBoxLabel(nivel, n4StatementOnly) {
+  if (nivel === 1) return 'Означення / формулювання:';
+  if (nivel === 2) return 'Розв’язок:';
+  if (nivel === 4 && n4StatementOnly) return 'Формулювання (без доведення):';
+  return 'Повне доведення:';
+}
+
+function alBuildTicketHTML(k, levelId) {
+  const lvl = levelId || alSelectedLevel;
+  const cfg = AL_EXAM_LEVELS[lvl];
+  if (!cfg || cfg.empty) {
+    return '<div class="panel ticket-solutions-header"><div><span class="eyebrow">' + cfg.flag + ' Рівень ' + cfg.label + '</span>' +
+      '<h3>Поки порожньо</h3><p class="helper" style="margin-top:6px">Формули та кількість завдань для рівня 60–65 будуть додані пізніше.</p></div></div>';
+  }
+  const slots = cfg.slots(k);
   const cards = slots.map(slot => {
     const item = alFind(slot.nivel, slot.qNum);
     const styleClass = slot.nivel === 3 ? 'mint' : slot.nivel === 4 ? 'butter' : '';
-    const boardImgs = slot.nivel === 4 ? AL_N4_SHCHEGLOV_IMAGES[slot.qNum] : null;
+    const isStatementOnly = slot.nivel === 4 && cfg.n4StatementOnly;
+    const boardImgs = (!isStatementOnly && slot.nivel === 4) ? AL_N4_SHCHEGLOV_IMAGES[slot.qNum] : null;
     const boardHTML = boardImgs ? (
       '<div class="question-actions">' +
       '<button type="button" class="button proof-toggle-btn" aria-expanded="false" onclick="toggleBoardScreen(this)">' +
@@ -947,21 +1036,29 @@ function alBuildTicketHTML(k) {
       boardImgs.map((src, idx) => '<img src="' + src + '" alt="Пояснення Щеглова: ' + alTitle(item, k) + (boardImgs.length > 1 ? ' (частина ' + (idx + 1) + ')' : '') + '" class="board-screen-img" loading="lazy">').join('') +
       '</div>'
     ) : '';
+    const contentHTML = isStatementOnly ? AL_N4_STATEMENTS[slot.qNum] : alBody(item, k);
     return '<article class="panel ticket-solution-card ' + styleClass + '">' +
-      '<div class="ticket-solution-meta"><span class="tag">Білет №' + k + ' · Nivel ' + slot.nivel + ' · Питання №' + slot.qNum + '</span>' +
+      '<div class="ticket-solution-meta"><span class="tag">' + cfg.flag + ' ' + cfg.label + ' · Білет №' + k + ' · Nivel ' + slot.nivel + ' · Питання №' + slot.qNum + '</span>' +
       '<span class="mini-label">' + slot.formula + '</span></div>' +
       '<h4>' + alTitle(item, k) + '</h4>' +
       boardHTML +
-      '<div class="proof-box"><b>' + alBoxLabel(slot.nivel) + '</b><br>' + alBody(item, k) + '</div>' +
+      '<div class="proof-box"><b>' + alBoxLabel(slot.nivel, cfg.n4StatementOnly) + '</b><br>' + contentHTML + '</div>' +
       '</article>';
   }).join('');
-  return '<div class="panel ticket-solutions-header"><div><span class="eyebrow">Повний розбір варіанта</span>' +
-    '<h3>Білет №' + k + ' — питання, Nivel 1–4, розв’язки та доведення</h3></div>' +
-    '<div class="ticket-badges"><span class="ticket-badge">Білет №' + k + '</span>' +
-    '<span class="ticket-badge">Nivel 1: №' + q[0] + ', №' + q[1] + '</span>' +
-    '<span class="ticket-badge">Nivel 2: №' + q[2] + ', №' + q[3] + '</span>' +
-    '<span class="ticket-badge">Nivel 3: №' + q[4] + '</span>' +
-    '<span class="ticket-badge">Nivel 4: №' + q[5] + '</span></div></div>' +
+
+  const byNivel = [1, 2, 3, 4]
+    .map(n => {
+      const nums = slots.filter(s => s.nivel === n).map(s => '№' + s.qNum);
+      if (!nums.length) return '';
+      const suffix = (n === 4 && cfg.n4StatementOnly) ? ' (форм.)' : '';
+      return '<span class="ticket-badge">Nivel ' + n + suffix + ': ' + nums.join(', ') + '</span>';
+    })
+    .filter(Boolean)
+    .join('');
+
+  return '<div class="panel ticket-solutions-header"><div><span class="eyebrow">' + cfg.flag + ' Рівень ' + cfg.label + ' · Повний розбір варіанта</span>' +
+    '<h3>Білет №' + k + ' — ' + slots.length + ' ' + (slots.length === 5 ? 'завдань' : slots.length === 6 ? 'завдань' : 'завдань') + '</h3></div>' +
+    '<div class="ticket-badges"><span class="ticket-badge">Білет №' + k + '</span>' + byNivel + '</div></div>' +
     '<div class="ticket-solutions-grid">' + cards + '</div>';
 }
 
@@ -970,20 +1067,35 @@ function alCalcK(skipFocus) {
   const k = Number(field.value);
   const result = document.getElementById('al-k-res');
   const block = document.getElementById('al-ticket-block');
+  const cfg = AL_EXAM_LEVELS[alSelectedLevel] || AL_EXAM_LEVELS['66-70'];
+  const desc = document.getElementById('al-level-desc');
+  if (desc && cfg) desc.textContent = cfg.flag + ' ' + cfg.label + ': ' + cfg.desc;
+
+  if (cfg.empty) {
+    result.innerHTML = '<p class="helper" style="margin-top:12px">' + cfg.flag + ' Для рівня <b>' + cfg.label + '</b> формули розрахунку будуть додані пізніше.</p>';
+    if (block) block.innerHTML = alBuildTicketHTML(k, alSelectedLevel);
+    return;
+  }
+
   if (!Number.isInteger(k) || k < 1 || k > 100) {
     result.innerHTML = '<p class="helper" style="color:var(--berry);margin-top:12px">Введи ціле число від 1 до 100.</p>';
     if (block) block.innerHTML = '';
     if (!skipFocus) field.focus();
     return;
   }
-  const q = alSlots(k).map(s => s.qNum);
+  const slots = cfg.slots(k);
+  const rows = [1, 2, 3, 4].map(n => {
+    const group = slots.filter(s => s.nivel === n);
+    if (!group.length) return '';
+    const levelLabel = 'Nivel ' + n + (n === 4 ? (cfg.n4StatementOnly ? ' (формулювання)' : ' (повне доведення)') : '');
+    const formulaText = group.map(s => s.formula).join(' / ');
+    const numsText = group.map(s => '<b>№' + s.qNum + '</b>').join(', ');
+    return '<tr><td><b>№' + k + '</b></td><td>' + levelLabel + '</td><td>' + formulaText + '</td><td>' + numsText + '</td></tr>';
+  }).filter(Boolean).join('');
+
   result.innerHTML = '<div class="result-wrap"><table><thead><tr><th>Білет</th><th>Рівень</th><th>Формула</th><th>Питання</th></tr></thead><tbody>' +
-    '<tr><td><b>№' + k + '</b></td><td>Nivel 1</td><td>' + k + ' mod* 37 = ' + q[0] + ' / (' + k + '+12) mod* 37 = ' + q[1] + '</td><td><b>№' + q[0] + '</b>, <b>№' + q[1] + '</b></td></tr>' +
-    '<tr><td><b>№' + k + '</b></td><td>Nivel 2</td><td>' + k + ' mod* 13 = ' + q[2] + ' / (' + k + '+5) mod* 13 = ' + q[3] + '</td><td><b>№' + q[2] + '</b>, <b>№' + q[3] + '</b></td></tr>' +
-    '<tr><td><b>№' + k + '</b></td><td>Nivel 3</td><td>' + k + ' mod* 11 = ' + q[4] + '</td><td><b>№' + q[4] + '</b></td></tr>' +
-    '<tr><td><b>№' + k + '</b></td><td>Nivel 4</td><td>' + k + ' mod* 6 = ' + q[5] + '</td><td><b>№' + q[5] + '</b></td></tr>' +
-    '</tbody></table></div>';
-  if (block) block.innerHTML = alBuildTicketHTML(k);
+    rows + '</tbody></table></div>';
+  if (block) block.innerHTML = alBuildTicketHTML(k, alSelectedLevel);
   document.querySelectorAll('#al-questions-container .question-proof-content[data-dynamic="1"]').forEach(box => {
     if (!box.hidden) {
       const card = box.closest('.question-item-card');
@@ -1084,22 +1196,27 @@ function alStartSim() {
   if (alSimSec === 0) { alSimSec = 420; timerEl.textContent = '07:00'; holder.innerHTML = ''; }
   if (alSimSec === 420 && !holder.querySelector('.ticket-card')) {
     const k = Math.floor(Math.random() * 100) + 1;
-    const slots = alSlots(k);
+    const simLevel = AL_EXAM_LEVELS[alSelectedLevel] && !AL_EXAM_LEVELS[alSelectedLevel].empty ? alSelectedLevel : '66-70';
+    const simCfg = AL_EXAM_LEVELS[simLevel];
+    const slots = alSlots(k, simLevel);
     const items = slots.map(s => {
       const item = alFind(s.nivel, s.qNum);
-      const boardImgs = s.nivel === 4 ? AL_N4_SHCHEGLOV_IMAGES[s.qNum] : null;
+      const isStmtOnly = s.nivel === 4 && simCfg.n4StatementOnly;
+      const boardImgs = (!isStmtOnly && s.nivel === 4) ? AL_N4_SHCHEGLOV_IMAGES[s.qNum] : null;
       const boardDetails = boardImgs ? (
         '<details style="margin-top:6px"><summary>Пояснення Щеглова</summary>' +
         '<div class="proof-box board-screen-box" style="margin-top:8px">' +
         boardImgs.map((src, idx) => '<img src="' + src + '" alt="Пояснення Щеглова: ' + alTitle(item, k) + (boardImgs.length > 1 ? ' (частина ' + (idx + 1) + ')' : '') + '" class="board-screen-img" loading="lazy">').join('') +
         '</div></details>'
       ) : '';
-      return '<li style="margin-bottom:10px"><span class="tag">Nivel ' + s.nivel + ' · №' + s.qNum + '</span> <b>' + alTitle(item, k) + '</b>' +
-        '<details style="margin-top:6px"><summary>Показати ' + (s.nivel === 1 ? 'означення' : s.nivel === 2 ? 'розв’язок' : 'доведення') + '</summary>' +
-        '<div class="proof-box" style="margin-top:8px">' + alBody(item, k) + '</div></details>' + boardDetails + '</li>';
+      const summaryLabel = s.nivel === 1 ? 'означення' : s.nivel === 2 ? 'розв’язок' : isStmtOnly ? 'формулювання (без доведення)' : 'доведення';
+      const bodyHTML = isStmtOnly ? AL_N4_STATEMENTS[s.qNum] : alBody(item, k);
+      return '<li style="margin-bottom:10px"><span class="tag">' + simCfg.flag + ' ' + simCfg.label + ' · Nivel ' + s.nivel + ' · №' + s.qNum + '</span> <b>' + alTitle(item, k) + '</b>' +
+        '<details style="margin-top:6px"><summary>Показати ' + summaryLabel + '</summary>' +
+        '<div class="proof-box" style="margin-top:8px">' + bodyHTML + '</div></details>' + boardDetails + '</li>';
     }).join('');
-    holder.innerHTML = '<div class="panel ticket-card"><span class="tag">Тренувальний білет №' + k + '</span>' +
-      '<h3>Відповідай на 6 питань білета</h3>' +
+    holder.innerHTML = '<div class="panel ticket-card"><span class="tag">Тренувальний білет №' + k + ' · ' + simCfg.flag + ' ' + simCfg.label + '</span>' +
+      '<h3>Відповідай на ' + slots.length + ' питань білета</h3>' +
       '<p class="helper">Спершу спробуй відповісти самостійно (письмово чи усно). Коли час вийде — розкривай відповіді нижче й звіряйся. Усі формули питань — як у справжньому білеті: ' + slots.map(s => s.formula).join('; ') + '.</p>' +
       '<ol style="padding-left:20px;margin:14px 0 0">' + items + '</ol></div>';
   }

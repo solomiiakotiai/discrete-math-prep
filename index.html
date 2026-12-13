@@ -459,6 +459,48 @@
       border-color: var(--berry);
       background: var(--pink-light);
     }
+    .level-flag-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .level-flag-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 8px;
+      border: 1px solid #452635;
+      border-radius: 14px;
+      background: var(--pink-light);
+      color: var(--ink);
+      font-size: .88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s, background .18s, border-color .18s, box-shadow .18s;
+    }
+    .level-flag-btn .flag-emoji {
+      font-size: 1.55rem;
+      line-height: 1.1;
+    }
+    .level-flag-btn:hover {
+      transform: translateY(-2px);
+      background: var(--pink);
+      border-color: var(--berry);
+    }
+    .level-flag-btn.active {
+      background: var(--berry-btn);
+      border-color: var(--berry);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .32);
+    }
+    @media (max-width: 640px) {
+      .level-flag-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
     .landing-subject-btn {
       min-height: 96px;
       padding: 20px 18px;
@@ -878,6 +920,33 @@
         <div class="section-heading">
           <div><span class="eyebrow">Головна · Розрахунок білета та доведення</span><h2>Твій білет, питання Nivel 1–4 та розв’язки</h2></div>
           <p>Введи номер свого варіанта k, щоб одразу побачити номери питань, Nivel та повні розв’язки й доведення.</p>
+        </div>
+        <div class="panel calc-panel" style="margin-bottom:16px">
+          <span class="mini-label">Вибір рівня іспиту</span>
+          <h3>Який рівень блять пишеш?</h3>
+          <p class="helper" id="al-level-desc">Обери свій рівень — формула розрахунку білета та кількість завдань підлаштуються автоматично.</p>
+          <div class="level-flag-grid" role="group" aria-label="Вибір рівня іспиту">
+            <button type="button" class="level-flag-btn" data-exam-level="60-65" onclick="alSelectLevel('60-65')">
+              <span class="flag-emoji" aria-hidden="true">🇨🇴</span>
+              <span>60–65</span>
+            </button>
+            <button type="button" class="level-flag-btn active" data-exam-level="66-70" onclick="alSelectLevel('66-70')">
+              <span class="flag-emoji" aria-hidden="true">🇲🇽</span>
+              <span>66–70</span>
+            </button>
+            <button type="button" class="level-flag-btn" data-exam-level="71-80" onclick="alSelectLevel('71-80')">
+              <span class="flag-emoji" aria-hidden="true">🇪🇸</span>
+              <span>71–80</span>
+            </button>
+            <button type="button" class="level-flag-btn" data-exam-level="81-90" onclick="alSelectLevel('81-90')">
+              <span class="flag-emoji" aria-hidden="true">🇦🇷</span>
+              <span>81–90</span>
+            </button>
+            <button type="button" class="level-flag-btn" data-exam-level="91-100" onclick="alSelectLevel('91-100')">
+              <span class="flag-emoji" aria-hidden="true">🇵🇷</span>
+              <span>91–100</span>
+            </button>
+          </div>
         </div>
         <div class="calc-grid">
           <div class="panel calc-panel">
@@ -2296,7 +2365,7 @@
     showCard();
     showStudyMode('bed');
   </script>
-  <script src="algebra.js?v=4"></script>
+  <script src="algebra.js?v=5"></script>
   <script src="algebra-practice.js?v=1"></script>
 </body>
 </html>
