@@ -434,6 +434,31 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
     }
+    .landing-buttons.two-cols {
+      grid-template-columns: repeat(2, 1fr);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .landing-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 22px;
+      padding: 8px 14px;
+      border: 1px solid #452635;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color .2s, border-color .2s, background .2s;
+    }
+    .landing-back-link:hover {
+      color: var(--ink);
+      border-color: var(--berry);
+      background: var(--pink-light);
+    }
     .landing-subject-btn {
       min-height: 96px;
       padding: 20px 18px;
@@ -544,6 +569,29 @@
           <span>Алгебра та геометрія</span>
         </button>
       </div>
+    </div>
+  </section>
+
+  <section id="algebra-hub-screen" class="landing-screen" aria-label="Алгебра та геометрія — вибір розділу" hidden>
+    <div class="landing-card">
+      <div class="landing-brand">
+        <span class="brand-mark">∑</span>
+        <span>Математика без паніки<small>Твій простір підготовки</small></span>
+      </div>
+      <div><span class="eyebrow">Алгебра та геометрія · Іспит</span></div>
+      <h1>Обери розділ</h1>
+      <p>Теорія містить розрахунок білета, усі питання Nivel 1–4 та симулятор. Практика — завдання блоку КН-1 за рівнями з розв’язками.</p>
+      <div class="landing-buttons two-cols">
+        <button type="button" class="landing-subject-btn" onclick="openAlgebraTheory()">
+          <span>Теорія</span>
+          <small style="color:var(--muted);font-weight:600;font-size:.76rem">Білет · Питання · Симулятор</small>
+        </button>
+        <button type="button" class="landing-subject-btn primary-subject" onclick="openAlgebraPractice()">
+          <span>Практика</span>
+          <small style="color:rgba(255,255,255,.82);font-weight:600;font-size:.76rem">КН-1 · Рівні 60–100</small>
+        </button>
+      </div>
+      <button type="button" class="landing-back-link" onclick="openLanding()">← Назад до вибору предмета</button>
     </div>
   </section>
 
@@ -798,14 +846,16 @@
             </svg>
           </button>
         </div>
-        <div class="top-meta"><span class="live-dot"></span><span>Алгебра та геометрія · Nivel 1–4</span></div>
+        <div class="top-meta"><span class="live-dot"></span><span>Алгебра та геометрія · Теорія · Nivel 1–4</span></div>
         <div class="sidebar-label">Головна сторінка</div>
-        <nav class="tabs" aria-label="Розділи алгебри та геометрії">
+        <nav class="tabs" aria-label="Розділи теорії алгебри та геометрії">
+          <button type="button" onclick="openAlgebraHub()"><span>← Теорія / Практика</span><small>Розділ</small></button>
           <button type="button" onclick="openLanding()"><span>← Вибір предмета</span><small>Титульна</small></button>
           <button id="tb-al-calc" class="active" onclick="alTab('calc')"><span>Мій білет і розв’язки</span><small>Головна</small></button>
           <div class="sidebar-label" style="margin-top:8px;padding-left:4px">Інші режими</div>
           <button id="tb-al-questions" onclick="alTab('questions')"><span>Список питань</span><small>Nivel 1–4</small></button>
           <button id="tb-al-sim" onclick="alTab('sim')"><span>Симулятор</span><small>7 хв</small></button>
+          <button type="button" onclick="openAlgebraPractice()"><span>Практика КН-1</span><small>60–100</small></button>
         </nav>
       </div>
       <div class="sidebar-card">
@@ -861,6 +911,63 @@
           <button class="button primary" id="al-sim-btn" onclick="alStartSim()">Почати симуляцію <span aria-hidden="true">→</span></button>
         </div>
         <div id="al-sim-ticket"></div>
+      </section>
+      <footer>Зроблено для спокійної та впевненої підготовки <span aria-hidden="true">✳</span></footer>
+    </main>
+  </div>
+
+  <div class="app-shell" id="algebra-practice-app" hidden>
+    <aside class="sidebar" aria-label="Бічна панель навігації — Алгебра, практика">
+      <div class="sidebar-top">
+        <div class="sidebar-header-row">
+          <a class="brand" href="#top" onclick="event.preventDefault();openLanding()" aria-label="Повернутись на титульну сторінку">
+            <span class="brand-mark">∑</span>
+            <span>Математика без паніки<small>Твій простір підготовки</small></span>
+          </a>
+          <button type="button" class="sidebar-toggle-btn" onclick="toggleSidebar(true)" aria-label="Сховати бокову панель" title="Сховати бокову панель" aria-expanded="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <polyline points="15 9 12 12 15 15"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div class="top-meta"><span class="live-dot"></span><span>Алгебра та геометрія · Практика · КН-1</span></div>
+        <div class="sidebar-label">Навігація</div>
+        <nav class="tabs" aria-label="Рівні практичних завдань КН-1">
+          <button type="button" onclick="openAlgebraHub()"><span>← Теорія / Практика</span><small>Розділ</small></button>
+          <button type="button" onclick="openAlgebraTheory()"><span>Теорія Nivel 1–4</span><small>Білети</small></button>
+          <div class="sidebar-label" style="margin-top:8px;padding-left:4px">Рівні КН-1</div>
+          <button type="button" class="active" data-level="all" onclick="alPracticeFilter('all', this)"><span>Усі рівні</span><small>60–100</small></button>
+          <button type="button" data-level="60-65" onclick="alPracticeFilter('60-65', this)"><span>Рівень 60–65</span><small>12 завд.</small></button>
+          <button type="button" data-level="66-70" onclick="alPracticeFilter('66-70', this)"><span>Рівень 66–70</span><small>7 завд.</small></button>
+          <button type="button" data-level="71-80" onclick="alPracticeFilter('71-80', this)"><span>Рівень 71–80</span><small>8 завд.</small></button>
+          <button type="button" data-level="81-90" onclick="alPracticeFilter('81-90', this)"><span>Рівень 81–90</span><small>6 завд.</small></button>
+          <button type="button" data-level="91-100" onclick="alPracticeFilter('91-100', this)"><span>Рівень 91–100</span><small>8 завд.</small></button>
+        </nav>
+      </div>
+      <div class="sidebar-card">
+        <span class="eyebrow">Іспит, практика · КН-1</span>
+        <h2>Крок за <em>кроком.</em></h2>
+        <p>Спочатку спробуй розв’язати самостійно, а потім натисни «Розв’язок», щоб швидко перевірити себе.</p>
+      </div>
+    </aside>
+
+    <main id="al-prac-top">
+      <button type="button" class="sidebar-open-btn" onclick="toggleSidebar(false)" aria-label="Відкрити бокову панель" title="Відкрити бокову панель" aria-expanded="false" tabindex="-1">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+          <polyline points="13 9 16 12 13 15"></polyline>
+        </svg>
+        <span>Панель</span>
+      </button>
+      <section>
+        <div class="section-heading">
+          <div><span class="eyebrow">Іспит, практика · лише блок КН-1</span><h2>Практичні завдання за рівнями</h2></div>
+          <p>Усі завдання з блоку КН-1 розбиті на рівні 60–65, 66–70, 71–80, 81–90 та 91–100. Натисни «Розв’язок» під будь-якою задачею, щоб побачити коротке й зрозуміле пояснення.</p>
+        </div>
+        <div id="al-practice-container"></div>
       </section>
       <footer>Зроблено для спокійної та впевненої підготовки <span aria-hidden="true">✳</span></footer>
     </main>
@@ -979,16 +1086,20 @@
 
     function openDiscreteMath() {
       document.getElementById('landing-screen').hidden = true;
+      document.getElementById('algebra-hub-screen').hidden = true;
       document.getElementById('calculus-app').hidden = true;
       document.getElementById('algebra-app').hidden = true;
+      document.getElementById('algebra-practice-app').hidden = true;
       document.getElementById('discrete-app').hidden = false;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openCalculus() {
       document.getElementById('landing-screen').hidden = true;
+      document.getElementById('algebra-hub-screen').hidden = true;
       document.getElementById('discrete-app').hidden = true;
       document.getElementById('algebra-app').hidden = true;
+      document.getElementById('algebra-practice-app').hidden = true;
       document.getElementById('calculus-app').hidden = false;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -996,7 +1107,9 @@
     function openLanding() {
       document.getElementById('discrete-app').hidden = true;
       document.getElementById('calculus-app').hidden = true;
+      document.getElementById('algebra-hub-screen').hidden = true;
       document.getElementById('algebra-app').hidden = true;
+      document.getElementById('algebra-practice-app').hidden = true;
       document.getElementById('landing-screen').hidden = false;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2183,6 +2296,7 @@
     showCard();
     showStudyMode('bed');
   </script>
-  <script src="algebra.js?v=3"></script>
+  <script src="algebra.js?v=4"></script>
+  <script src="algebra-practice.js?v=1"></script>
 </body>
 </html>
