@@ -539,7 +539,7 @@ function alRenderPractice() {
 }
 
 function openAlgebraHub() {
-  ['landing-screen', 'discrete-app', 'calculus-app', 'algebra-app', 'algebra-practice-app'].forEach(id => {
+  ['landing-screen', 'discrete-app', 'discrete-hub-screen', 'discrete-theory-app', 'discrete-practice-app', 'calculus-app', 'algebra-app', 'algebra-practice-app'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.hidden = true;
   });
@@ -549,7 +549,7 @@ function openAlgebraHub() {
 }
 
 function openAlgebraTheory() {
-  ['landing-screen', 'algebra-hub-screen', 'discrete-app', 'calculus-app', 'algebra-practice-app'].forEach(id => {
+  ['landing-screen', 'algebra-hub-screen', 'discrete-app', 'discrete-hub-screen', 'discrete-theory-app', 'discrete-practice-app', 'calculus-app', 'algebra-practice-app'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.hidden = true;
   });
@@ -559,7 +559,7 @@ function openAlgebraTheory() {
 }
 
 function openAlgebraPractice() {
-  ['landing-screen', 'algebra-hub-screen', 'discrete-app', 'calculus-app', 'algebra-app'].forEach(id => {
+  ['landing-screen', 'algebra-hub-screen', 'discrete-app', 'discrete-hub-screen', 'discrete-theory-app', 'discrete-practice-app', 'calculus-app', 'algebra-app'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.hidden = true;
   });
