@@ -465,6 +465,7 @@ function dmSelectLevel(levelId) {
   const desc = document.getElementById('dm-level-desc');
   if (desc) desc.textContent = DM_EXAM_LEVELS[levelId].flag + ' ' + DM_EXAM_LEVELS[levelId].label + ': ' + DM_EXAM_LEVELS[levelId].desc;
   dmCalcK(true);
+  dmRenderQuestions();
 }
 
 function dmSlots(k, levelId) {
@@ -520,7 +521,35 @@ function dmBuildTicketHTML(k, levelId) {
     (cfg.scoring ? '<p style="margin:6px 0 0;color:var(--muted);font-size:.82rem">' + cfg.scoring + '</p>' : '') +
     '</div>' +
     '<div class="ticket-badges">' + byNivel + '</div></div>' +
-    '<div class="ticket-solutions-grid">' + cards + '</div>';
+    '<div class="ticket-solutions-grid">' + cards + '</div>' +
+    (cfg.grouped ? dmBuildColombiaGroupsHTML(ensureDmExam(), true) : '');
+}
+
+function dmBuildColombiaGroupsHTML(itemsAll, withHeading) {
+  const n1Map = new Map();
+  itemsAll.filter(q => q.nivel === 1).forEach(q => n1Map.set(q.num, q));
+  const groupsHTML = DM_COLOMBIA_GROUPS.map(g => {
+    const cards = g.map.map((num, idx) => {
+      const q = n1Map.get(num);
+      if (!q) return '';
+      const groupPos = idx + 1;
+      return '<article class="panel question-item-card" data-nivel="1" data-num="' + q.num + '" data-group="' + g.group + '" data-group-idx="' + groupPos + '">' +
+        '<div class="ticket-solution-meta"><span class="tag">' + g.title + ' · №' + groupPos + '</span>' +
+        '<span class="formula-pill">N1 №' + q.num + '</span></div>' +
+        '<h4>' + groupPos + '. ' + q.title + '</h4>' +
+        '<div class="question-actions">' +
+        '<button type="button" class="button proof-toggle-btn" aria-expanded="false" onclick="dmToggleProof(this)">' +
+        '<span>Означення</span><span class="proof-arrow" aria-hidden="true">↓</span></button></div>' +
+        '<div class="proof-box question-proof-content" hidden>' + q.body + '</div></article>';
+    }).join('');
+    return '<div class="questions-level-block">' +
+      '<div class="questions-level-head"><span class="eyebrow">🇨🇴 Рівень 60–65 · Група ' + g.group + ' (' + g.mod + ' питань)</span><h3>' + g.title + '</h3></div>' +
+      '<div class="questions-grid">' + cards + '</div></div>';
+  }).join('');
+  if (!withHeading) return groupsHTML;
+  return '<div class="questions-level-block" style="margin-top:28px">' +
+    '<div class="questions-level-head"><span class="eyebrow">🇨🇴 Повний список питань рівня 60–65</span><h3>Питання по порядку в групках (La definicion 1–5)</h3></div>' +
+    groupsHTML + '</div>';
 }
 
 function dmCalcK(skipFocus) {
@@ -594,6 +623,9 @@ function dmRenderQuestions() {
   };
   const btnLabel = { 1: 'Означення', 2: 'Розв’язок', 3: 'Доведення', 4: 'Доведення' };
   container.innerHTML = [1, 2, 3, 4].map(nivel => {
+    if (nivel === 1 && dmSelectedLevel === '60-65') {
+      return dmBuildColombiaGroupsHTML(itemsAll, false);
+    }
     const items = itemsAll.filter(q => q.nivel === nivel);
     const styleClass = nivel === 3 ? 'mint' : nivel === 4 ? 'butter' : '';
     const cards = items.map(q => {
@@ -616,9 +648,9 @@ function dmRenderQuestions() {
         '<div class="proof-box question-proof-content" hidden>' + q.body + '</div>' +
         boardBoxHTML + '</article>';
     }).join('');
-    return '<div class="questions-level-group">' +
+    return '<div class="questions-level-block">' +
       '<div class="questions-level-head"><span class="eyebrow">Дискретна математика · Теорія · Іспит</span><h3>' + labels[nivel] + '</h3></div>' +
-      '<div class="questions-level-list">' + cards + '</div></div>';
+      '<div class="questions-grid">' + cards + '</div></div>';
   }).join('');
 }
 
